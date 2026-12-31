@@ -1,0 +1,3 @@
+name=POTD Stats Collector
+id=POTD_StatsCollector
+description=Writes player statistics to files for the web bridge.

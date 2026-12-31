@@ -1,0 +1,3 @@
+name=POTD Item Lookup
+id=POTD_ItemLookup
+description=Answers item lookups from the web bridge with name, type, weight and icon.

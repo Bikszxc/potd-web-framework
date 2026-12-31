@@ -1,0 +1,3 @@
+name=POTD Item Processor
+id=POTD_ItemProcessor
+description=Delivers items, money, roles and weapons sent by the web bridge.

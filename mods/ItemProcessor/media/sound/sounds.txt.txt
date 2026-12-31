@@ -1,0 +1,26 @@
+sound ItemReceivedSound
+{
+    file = ItemReceivedSound.ogg
+    maxdistance = 3
+    mindistance = 1
+    clipVolume = 0.4
+    is3D = true
+}
+
+sound ItemGiveSound
+{
+    file = ItemGiveSound.ogg
+    maxdistance = 3
+    mindistance = 1
+    clipVolume = 0.4
+    is3D = true
+}
+
+sound ItemDroppedSound
+{
+    file = ItemDroppedSound.ogg
+    maxdistance = 4
+    mindistance = 1
+    clipVolume = 0.5
+    is3D = true
+}
