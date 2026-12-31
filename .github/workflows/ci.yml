@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  secrets:
+    name: No secrets in the history
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --redact --verbose
+
+  mods:
+    name: Lua syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save luaparse@0.3.1
+      - run: node mods/check-syntax.mjs
+
+  web:
+    name: Website (${{ matrix.store }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        store: [without Tebex, with Tebex]
+    defaults: { run: { working-directory: apps/web } }
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: dummy
+      SUPABASE_SERVICE_ROLE_KEY: dummy
+      TEBEX_PUBLIC_TOKEN: ${{ matrix.store == 'with Tebex' && 'dummy' || '' }}
+      TEBEX_SECRET_KEY: ${{ matrix.store == 'with Tebex' && 'dummy' || '' }}
+      TEBEX_WEBHOOK_SECRET: ${{ matrix.store == 'with Tebex' && 'dummy' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
+
+  database-and-bridge:
+    name: Database and bridge on a real Supabase
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - run: npm ci --prefix supabase/tests && npm ci --prefix apps/bridge
+      - name: Database tests on plain Postgres
+        run: npm test --prefix supabase/tests
+      - run: npm test --prefix apps/bridge
+      - name: Start Supabase and apply the migrations and seed
+        run: supabase start -x studio,imgproxy,logflare,vector,edge-runtime,mailpit,postgres-meta
+      - name: Database tests on Supabase
+        run: |
+          eval "$(supabase status -o env | grep '^DB_URL=')"
+          DATABASE_URL="$DB_URL" npm test --prefix supabase/tests
+      - name: Bridge tests
+        run: |
+          eval "$(supabase status -o env | grep -E '^(API_URL|SERVICE_ROLE_KEY)=')"
+          SUPABASE_URL="$API_URL" SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY" npm run test:integration --prefix apps/bridge
+
+  website-e2e:
+    name: Website attacks and normal use on a real Supabase
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SERVER_NODES: Main|203.0.113.10
+      TEBEX_WEBHOOK_SECRET: only-for-this-test
+      ENABLE_DEV_LOGIN: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
+      - uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - run: npm ci
+        working-directory: apps/web
+      - run: supabase start -x studio,imgproxy,logflare,vector,edge-runtime,mailpit,postgres-meta
+      - name: Build, start and test
+        working-directory: apps/web
+        run: |
+          eval "$(supabase status --workdir ../.. -o env | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=')"
+          export NEXT_PUBLIC_SUPABASE_URL="$API_URL" NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY" SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY"
+          npm run build
+          npm start > site.log 2>&1 &
+          timeout 60 sh -c 'until curl -sf -o /dev/null http://127.0.0.1:3000/ping; do sleep 1; done'
+          npm run test:e2e || { tail -100 site.log; exit 1; }
