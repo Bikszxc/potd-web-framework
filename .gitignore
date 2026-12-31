@@ -1,0 +1,19 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local Supabase
+supabase/.temp/
+supabase/.branches/
+
+*.log
+.DS_Store
+.idea/
+.vscode/
