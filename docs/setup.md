@@ -1,6 +1,8 @@
 # Setup
 
-This guide goes from nothing to a linked player whose stats show on the website. Plan an afternoon.
+> **This project is meant as a reference and does not work out of the box.** These steps were not tested from start to end on a real server. Expect to solve problems yourself, and read the [known issues](known-issues.md) and [SECURITY.md](../SECURITY.md) before you let real players in.
+
+This guide describes the way from nothing to a linked player whose stats show on the website.
 
 ## What you need
 

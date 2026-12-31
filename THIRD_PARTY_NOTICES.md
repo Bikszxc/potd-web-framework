@@ -46,7 +46,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 - `apps/web/public/icons/socials` are logos of other companies. They belong to those companies.
 - The POTD logo and name belong to the original server. Replace them with your own.
-- The pictures in `apps/web/public/reactions` and `apps/web/public/showcase` and the sounds in `mods/ItemProcessor/media/sound` came with the original project. Replace them if you are not sure that you may use them.
+- The pictures in `apps/web/public/showcase` are Project Zomboid screenshots from the original server, with player names covered. The game's art belongs to The Indie Stone.
+- The pictures in `apps/web/public/reactions` are believed to come from a Project Zomboid wiki. The source of the sounds in `mods/ItemProcessor/media/sound` is not known. The MIT license does not cover either of them. Replace them if you are not sure that you may use them.
 
 ## Not included
 

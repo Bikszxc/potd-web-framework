@@ -4,7 +4,15 @@ A community website that is connected to a **Project Zomboid Build 41** multipla
 
 It ran the "Pinya of The Dead" (POTD) server. That server has closed, and the code is published so that others can use it, learn from it or take parts of it.
 
-> **This is an archived Build 41 project, provided as is.** There is no support and no plan for updates. It does not work on Build 42; see [docs/b42-notes.md](docs/b42-notes.md). Read [docs/known-issues.md](docs/known-issues.md) before you use it for real players.
+> [!WARNING]
+> **Use this code as a reference only. It does not work out of the box.**
+>
+> - It was built for one server. Expect to set up several services and change code before it works for yours.
+> - **It may contain bugs and security problems**, including ones that nobody has found yet. Some were fixed before publishing, but there was no professional security review. Check the code yourself before you use any of it with real players, real accounts or real money.
+> - The published mods were not tested inside the game.
+> - It is an archived Build 41 project. There is no support and no plan for updates, and it does not work on [Build 42](docs/b42-notes.md).
+>
+> Start with the [known issues](docs/known-issues.md).
 
 ## How it works
 
@@ -64,7 +72,7 @@ These show the made-up test data from `supabase/seed.sql`.
 
 ## Try the website on your computer
 
-This starts the website with made-up players. You do not need a game server, Discord or Tebex. You need [Node.js](https://nodejs.org) 22.18 or newer and [Docker](https://www.docker.com/products/docker-desktop/).
+This is for looking around. It starts only the website, with made-up players. You do not need a game server, Discord or Tebex. You need [Node.js](https://nodejs.org) 22.18 or newer and [Docker](https://www.docker.com/products/docker-desktop/).
 
 ```bash
 git clone https://github.com/Bikszxc/potd-web-framework.git
@@ -89,13 +97,13 @@ npm run dev
 
 Open <http://localhost:3000/dev-login> and sign in as `alice@example.test` (a player) or `admin@example.test` (an admin).
 
-## Set it up for your server
+## Documentation
 
-Follow **[docs/setup.md](docs/setup.md)**. It goes from nothing to a linked player with visible stats.
+If you want to build on this code, **[docs/setup.md](docs/setup.md)** describes how the parts are installed. It is not a guarantee that they will work on your server.
 
 | Page | What it covers |
 | --- | --- |
-| [Setup](docs/setup.md) | Step by step installation |
+| [Setup](docs/setup.md) | How to install the parts |
 | [Configuration](docs/configuration.md) | Every setting, and where to get its value |
 | [Architecture](docs/architecture.md) | How the parts work together |
 | [Mods](docs/mods.md) | The Lua mods and the other mods they can use |
