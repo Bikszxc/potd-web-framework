@@ -1,0 +1,22 @@
+{
+  "name": "potd-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Syncs Project Zomboid (Build 41) server files with Supabase.",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/unit.test.js",
+    "test:integration": "node --test test/integration.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.89.0",
+    "chokidar": "^5.0.0",
+    "dotenv": "^17.2.3"
+  }
+}
