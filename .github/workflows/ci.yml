@@ -21,7 +21,7 @@ jobs:
     name: No secrets in the history
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
       - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --redact --verbose
 
@@ -29,8 +29,8 @@ jobs:
     name: Lua syntax
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: npm install --no-save luaparse@0.3.1
       - run: node mods/check-syntax.mjs
@@ -50,8 +50,8 @@ jobs:
       TEBEX_SECRET_KEY: ${{ matrix.store == 'with Tebex' && 'dummy' || '' }}
       TEBEX_WEBHOOK_SECRET: ${{ matrix.store == 'with Tebex' && 'dummy' || '' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
       - run: npm ci
       - run: npm test
@@ -62,8 +62,8 @@ jobs:
     name: Database and bridge on a real Supabase
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - uses: supabase/setup-cli@v1
         with: { version: latest }
@@ -90,8 +90,8 @@ jobs:
       TEBEX_WEBHOOK_SECRET: only-for-this-test
       ENABLE_DEV_LOGIN: 'true'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
       - uses: supabase/setup-cli@v1
         with: { version: latest }
@@ -107,3 +107,16 @@ jobs:
           npm start > site.log 2>&1 &
           timeout 60 sh -c 'until curl -sf -o /dev/null http://127.0.0.1:3000/ping; do sleep 1; done'
           npm run test:e2e || { tail -100 site.log; exit 1; }
+      - name: The quick start from the README
+        working-directory: apps/web
+        env: { TEBEX_WEBHOOK_SECRET: '', NEXT_PUBLIC_SERVER_NODES: '', ENABLE_DEV_LOGIN: '' }
+        run: |
+          pkill -f next-server || true
+          supabase db reset --workdir ../..
+          eval "$(supabase status --workdir ../.. -o env | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=')"
+          unset ENABLE_DEV_LOGIN
+          printf '%s\n' "NEXT_PUBLIC_SUPABASE_URL=$API_URL" "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY" \
+            "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY" "ENABLE_DEV_LOGIN=true" > .env.local
+          npm run dev > dev.log 2>&1 &
+          timeout 90 sh -c 'until curl -sf -o /dev/null http://localhost:3000/dev-login; do sleep 1; done'
+          npm run test:dev-login || { tail -100 dev.log; exit 1; }

@@ -13,7 +13,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/unit.test.mjs",
-    "test:e2e": "node --test test/e2e.test.mjs"
+    "test:e2e": "node --test test/e2e.test.mjs",
+    "test:dev-login": "node --test test/dev-login.test.mjs"
   },
   "dependencies": {
     "@floating-ui/react": "^0.27.16",
