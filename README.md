@@ -42,6 +42,16 @@ Project Zomboid's Lua cannot talk to the internet. It can only read and write te
 - Optional Tebex store with packages, milestones and donor ranks
 - Admin panel for all of this
 
+## Screenshots
+
+These show the made-up test data from `supabase/seed.sql`.
+
+| Leaderboards | Pineapple Pass |
+| --- | --- |
+| ![Leaderboard page with two test players, their kills, money, play time and score](docs/images/leaderboards.webp) | ![Season pass page with a reward that can be claimed and the time remaining](docs/images/pass.webp) |
+| **Faction page** | **Admin panel** |
+| ![Faction page with its leader, scores and message feed](docs/images/faction.webp) | ![Admin page for creating and managing season passes](docs/images/admin.webp) |
+
 ## What is in this repository
 
 | Folder | What it is |

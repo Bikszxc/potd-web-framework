@@ -79,5 +79,5 @@ insert into public.tebex_package_mappings (package_id, package_name, command_typ
   (1001, 'Test Package', 'ITEM', 'Base.Axe,1');
 
 insert into public.posts (author_id, content) values
-  ('22222222-2222-4222-8222-222222222222', '<p>First harvest of the season is in.</p>'),
-  ('33333333-3333-4333-8333-333333333333', '<p>Anyone selling a working van?</p>');
+  ('22222222-2222-4222-8222-222222222222', 'First harvest of the season is in.'),
+  ('33333333-3333-4333-8333-333333333333', 'Anyone selling a working van?');
